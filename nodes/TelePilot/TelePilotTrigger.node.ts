@@ -9,8 +9,69 @@ import {
 const debug = require('debug')('telepilot-trigger')
 
 import {TelePilotNodeConnectionManager, TelepilotAuthState} from "./TelePilotNodeConnectionManager";
-import { TDLibUpdateEvents } from './tdlib/updateEvents';
-import {Client} from "@telepilotco/tdl";
+import { TelegramClient } from 'telegram';
+import { NewMessage, NewMessageEvent } from 'telegram/events';
+
+// Helper function to serialize GramJS objects
+function serializeGramJSObject(obj: any): any {
+	if (obj === null || obj === undefined) {
+		return obj;
+	}
+	
+	// Handle primitives
+	if (typeof obj === 'string' || typeof obj === 'number' || typeof obj === 'boolean') {
+		return obj;
+	}
+	
+	// Handle BigInt
+	if (typeof obj === 'bigint') {
+		return obj.toString();
+	}
+	
+	// Handle Buffer
+	if (Buffer.isBuffer(obj)) {
+		return obj.toString('base64');
+	}
+	
+	// Handle arrays
+	if (Array.isArray(obj)) {
+		return obj.map(serializeGramJSObject);
+	}
+	
+	// For GramJS objects with toJSON, use it
+	if (obj && typeof obj === 'object' && typeof obj.toJSON === 'function') {
+		try {
+			const json = obj.toJSON();
+			// Recursively serialize the result in case it has nested objects
+			return serializeGramJSObject(json);
+		} catch (e) {
+			// If toJSON fails, fall through to manual serialization
+		}
+	}
+	
+	// For plain objects, serialize properties
+	if (obj && typeof obj === 'object') {
+		const result: any = {};
+		for (const key in obj) {
+			if (obj.hasOwnProperty(key)) {
+				try {
+					const value = obj[key];
+					// Skip functions
+					if (typeof value === 'function') {
+						continue;
+					}
+					result[key] = serializeGramJSObject(value);
+				} catch (e) {
+					// Skip properties that throw errors
+					continue;
+				}
+			}
+		}
+		return result;
+	}
+	
+	return obj;
+}
 
 
 export class TelePilotTrigger implements INodeType {
@@ -44,9 +105,28 @@ export class TelePilotTrigger implements INodeType {
 						name: '*',
 						value: '*',
 					},
-					...TDLibUpdateEvents
+					{
+						name: 'Chat Action',
+						value: 'ChatAction',
+					},
+					{
+						name: 'Message Deleted',
+						value: 'MessageDeleted',
+					},
+					{
+						name: 'Message Edited',
+						value: 'MessageEdited',
+					},
+					{
+						name: 'New Message',
+						value: 'NewMessage',
+					},
+					{
+						name: 'User Status',
+						value: 'UserStatus',
+					},
 				],
-				default: ['updateNewMessage', 'updateMessageContent'],
+				default: ['NewMessage'],
 			},
 		],
 	};
@@ -58,7 +138,7 @@ export class TelePilotTrigger implements INodeType {
 
 		const cM = Container.get(TelePilotNodeConnectionManager)
 
-		let client: Client;
+		let client: TelegramClient;
 		const clientSession = await cM.createClientSetAuthHandlerForPhoneNumberLogin(
 			credentials?.apiId as number,
 			credentials?.apiHash as string,
@@ -72,30 +152,43 @@ export class TelePilotTrigger implements INodeType {
 				"Please check our guide at https://telepilot.co/login-howto"}])])
 		}
 
-		client = clientSession.client;
+		client = clientSession.client as TelegramClient;
 
-		const updateEventsArray = this.getNodeParameter('events', '') as string;
+		const updateEventsArray = this.getNodeParameter('events', '') as string[];
 
 		const _emit = (data: IDataObject) => {
 			this.emit([this.helpers.returnJsonArray([data])]);
 		}
 
-		const _listener = (update: IDataObject) => {
-			const incomingEvent = update._ as string;
-			if (updateEventsArray.includes(incomingEvent) || updateEventsArray.length == 0) {
-				debug('Got update: ' + JSON.stringify(update, null, 2));
-				_emit(update);
+		// Handler for new messages
+		const newMessageEvent = new NewMessage({});
+		const messageHandler = async (event: NewMessageEvent) => {
+			if (updateEventsArray.includes('*') || updateEventsArray.includes('NewMessage')) {
+				debug('Got new message: ' + JSON.stringify(event.message, null, 2));
+				let chatData = null;
+				if (event.message.chatId) {
+					try {
+						const chat = await client.getEntity(event.message.chatId);
+						chatData = serializeGramJSObject(chat);
+					} catch (e) {
+						debug(`Error getting chat entity: ${e}`);
+					}
+				}
+				_emit({
+					_: 'NewMessage',
+					message: serializeGramJSObject(event.message),
+					chat: chatData,
+				});
 			}
 		}
 
 		if (this.getMode() !== 'manual') {
-			client.on('update', _listener);
-			client.on('error', debug);
+			client.addEventHandler(messageHandler, newMessageEvent);
 		}
 
 		async function closeFunction() {
 			debug('closeFunction(' + updateEventsArray + ')');
-			client.removeListener('update', _listener);
+			client.removeEventHandler(messageHandler, newMessageEvent);
 		}
 
 		const manualTriggerFunction = async () => {
@@ -108,18 +201,31 @@ export class TelePilotTrigger implements INodeType {
 					);
 				}, 30000);
 
-				const _listener2 = (update: IDataObject) => {
-					const incomingEvent = update._ as string;
-					if (updateEventsArray.includes(incomingEvent) || updateEventsArray.length == 0) {
-						debug('Got update in manual: ' + JSON.stringify(update, null, 2));
-						_emit(update);
+				const manualEvent = new NewMessage({});
+				const _listener2 = async (event: NewMessageEvent) => {
+					if (updateEventsArray.includes('*') || updateEventsArray.includes('NewMessage')) {
+						debug('Got update in manual: ' + JSON.stringify(event.message, null, 2));
+						let chatData = null;
+						if (event.message.chatId) {
+							try {
+								const chat = await client.getEntity(event.message.chatId);
+								chatData = serializeGramJSObject(chat);
+							} catch (e) {
+								debug(`Error getting chat entity: ${e}`);
+							}
+						}
+						_emit({
+							_: 'NewMessage',
+							message: serializeGramJSObject(event.message),
+							chat: chatData,
+						});
 
 						clearTimeout(timeoutHandler);
-						client.removeListener('update', _listener2);
+						client.removeEventHandler(_listener2, manualEvent);
 						resolve(true);
 					}
 				}
-				client.on('update',	_listener2);
+				client.addEventHandler(_listener2, manualEvent);
 			});
 		};
 
@@ -130,4 +236,4 @@ export class TelePilotTrigger implements INodeType {
 	}
 }
 
-exports.TelePilotTrigger = TelePilotTrigger;
+// Export removed - n8n handles exports automatically
