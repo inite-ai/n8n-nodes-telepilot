@@ -1,152 +1,199 @@
 # n8n-nodes-telepilot
 
-[![npm version](https://badge.fury.io/js/@telepilotco%2Fn8n-nodes-telepilot.svg)](https://www.npmjs.com/package/@telepilotco/n8n-nodes-telepilot)
+This is an n8n community node that provides native Telegram integration using [GramJS](https://github.com/gram-js/gramjs) - a powerful JavaScript/TypeScript implementation of the Telegram API.
 
-## Beta testing
+[n8n](https://n8n.io/) is a [fair-code licensed](https://docs.n8n.io/reference/license/) workflow automation platform.
 
-Current build does not have all Telegram actions implemented and does not work on all n8n installations.
-
-Here is environment compatibility overview:
-
-|     OS | architecture | supported? |
-|--------|--------------|------|
-| docker | x64 | YES  |
-| docker | arm64 | YES   |
-| linux | x64 | YES     |
-| linux | arm64 | YES   |
-| macos | x64 | YES     |
-| macos | arm64 | YES  |
-| windows | x64 | NO  |
-| windows | arm64 | NO  |
-
-If you are interested in following our updates and news, check out:
-
-- our telegram channel https://t.me/telepilotco OR
-- our website https://telepilot.co
-
-
-## Overview
-
-`@telepilotco/n8n-nodes-telepilot` is a node for the n8n automation engine that provides the ability to configure your personal Telegram assistant. 
-It works alongside your main client, allowing you to interact with Telegram servers and see all the messages you can see, 
-while also enabling your assistant to react to those messages.
-
-With `@telepilotco/n8n-nodes-telepilot`, you can enhance your Telegram user experience by automating various actions and responses. 
-Your personal Telegram CoPilot acts as real-time assistant, providing additional functionalities and making your Telegram usage more efficient.
-
-At [TelePilot](https://telepilot.co), we prioritize your privacy. We do not have access to your Telegram messages because you have full control over your personal instance of TelePilot, 
-which runs on your self-hosted n8n instance. The choice of hosting environment is entirely up to you. 
-
-Whether you prefer the convenience of cloud hosting or the control of running it on your own machine, TelePilot allows you to make that decision. 
-
-Probably the fastest way to get everything up and running would be using Railway n8n template:
-
- - [Railway](https://railway.app/new/template/zo8wVU)
-
-If you are technically inclined, you can even launch it on your homelab or Raspberry Pi. 
-For a hassle-free experience, take one of these templates for self-hosting:
-
- - [n8n on Cloudron](https://www.cloudron.io/store/io.n8n.cloudronapp.html)
- - [YunoHost](https://yunohost.org/en/app_n8n) / [YunoHost n8n app on github](https://github.com/YunoHost-Apps/n8n_ynh)
- - https://timeweb.cloud/ ?
-
-## Features
-
-- Interact with other users
-- Respond to private messages: CoPilot can respond to private messages from other users, allowing for automated answers
-- Interact with channels and groups:
-	- Download messages
-	- Topic Notification: Stay updated on specific topics of interest by receiving notifications when they are being discussed in Telegram. 
-    Configure your [personal Telegram assistant](https://telepilot.co) to monitor and alert you whenever a particular topic is mentioned.
-	- Keyword Notification: Never miss important messages by setting up keyword notifications.
-    Define specific words or phrases that you are interested in, and your Telegram assistant will notify you whenever those keywords are posted in any message. 
-    Stay informed and engaged with the conversations that matter to you.
-	- Moderating groups
-  - Schedule message posting: you can schedule messages using your Telegram CoPilot
-- Get more API events: Telepilot can receive API events that normal bots don't know about, such as when a message gets deleted through the client.
-
+[Installation](#installation)  
+[Operations](#operations)  
+[Credentials](#credentials)  
+[Compatibility](#compatibility)  
+[Usage](#usage)  
+[Resources](#resources)  
+[Version](#version-history)  
 
 ## Installation
 
-### Install as n8n community node
+Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes/installation/) in the n8n community nodes documentation.
 
-To use this package in your n8n project, follow these steps:
+### npm
 
-1. Go to Settings -> Community modules of your self-hosted n8n instance
-2. Select "Install Community node"
-3. Specify the name `@telepilotco/n8n-nodes-telepilot`, click checkbox that you understand the risks and click "Install"
-
-![Install Telepilot as n8n Community Node](https://telepilot.co/documentation-images/install-community-node-1.png)
-
-### Manual installation
-
-To get started install the package in your `~/.n8n/nodes` directory:
-
-`npm install @telepilotco/n8n-nodes-telepilot`
-
-For Docker-based deployments, add the following line before the font installation command in your [n8n Dockerfile](https://github.com/n8n-io/n8n/blob/master/docker/images/n8n/Dockerfile):
-
-`RUN cd ~/.n8n/ && mkdir nodes && cd nodes && npm install @telepilotco/n8n-nodes-telepilot`
-
-## TelePilot setup
-
-### Connect TelePilot with your Telegram Account
-![Connect Telepilot with your Telegram Account](https://telepilot.co/documentation-images/telegram-api-1.png)
-
-- Log in to your Telegram core: https://my.telegram.org with your phone number that you wish to use TelePilot with
-- Go to [API development tools](https://my.telegram.org/apps) and fill out the form:
-  - App title: `telepilot`
-  - Short name: `telepilot`
-- Receive basic addresses as well as the `api_id` and `api_hash` parameters required for user authorization.
-
-### Create Credentials in your n8n instance
-
-Access the credentials UI by opening the left menu and selecting **Credentials**.
-
-![Configure TelePilot Credentials](https://telepilot.co/documentation-images/credentials-0.png)
-
-Click on "Add Credential" button and browse for "Personal Telegram CoPilot API".
-
-To initiate connection with Telegram servers, you need to provide following:
-- `api_id`: copy-paste it from https://my.telegram.org/apps page
-- `api_hash`: copy-paste it from https://my.telegram.org/apps page
-
-![Configure TelePilot Credentials](https://telepilot.co/documentation-images/credentials-1.png)
-
-After you have filled out all fields, click on "Save" and make sure that you see "Connection tested successfully" message.
-
-![Configure TelePilot Credentials](https://telepilot.co/documentation-images/credentials-2.png)
-
-## Login
-
-Once the credentials are set up, you need to log in.
-This is accomplished by authorizing Telepilot using your Telegram account via a QR code scan.
-
-For more detailed information, please refer to our login guide: https://telepilot.co/login-howto
-
-
-### Import workflows
-
-You can import predefined workflows that we have created for you, check out [this page](https://telepilot.co/workflows)
-
-
-## Troubleshooting
-
-You can enable DEBUG logs by running n8n with env variables, here is how you do it in cli:
-
-```shell
-DEBUG=tdl,tdl:client,telepilot-cred,telepilot-node,telepilot-trigger,telepilot-cm N8N_LOG_LEVEL=debug npx n8n
+```bash
+npm install @inite/n8n-nodes-telepilot
 ```
 
-For dockerized setup, make sure you add these env variables to your docker container or docker compose
+### n8n
 
+In n8n, navigate to **Settings > Community Nodes** and install:
+```
+@inite/n8n-nodes-telepilot
+```
+
+## Operations
+
+### TelePilot Node
+Main node for interacting with Telegram API:
+
+#### User Operations
+- **Get Me** - Get information about the current user
+- **Get User** - Get user information by ID
+- **Get User Full Info** - Get detailed user information
+- **Create Private Chat** - Create a private chat with a user
+- **Create Secret Chat** - Create an end-to-end encrypted chat
+
+#### Contact Operations
+- **Get Contacts** - Retrieve your contact list
+
+#### Chat Operations
+- **Get Chat History** - Retrieve message history from a chat
+- **Get Chats** - List available chats/dialogs
+- **Get Chat** - Get specific chat information
+- **Search Public Chat** - Find public chats by username
+- **Search Public Chats** - Search for public chats by query
+- **Join Chat** - Join a channel or group
+- **Open Chat** - Mark chat as opened
+- **Close Chat** - Mark chat as closed
+- **Toggle Chat Mark as Unread** - Mark/unmark chat as unread
+- **Create Supergroup** - Create a new supergroup or channel
+- **Delete Chat** - Delete a chat/dialog
+- **Add Chat Members** - Add users to a channel
+- **Send Chat Action** - Send typing/uploading status
+
+#### Message Operations
+- **Get Message** - Retrieve a specific message
+- **Send Message** - Send a text message
+- **Send Audio** - Send audio files or voice messages
+- **Send File** - Send any file type
+- **Send Photo** - Send images
+- **Edit Message** - Edit message text
+- **Delete Messages** - Delete one or multiple messages
+- **Forward Messages** - Forward messages between chats
+
+#### File Operations
+- **Get Remote File** - Get remote file information
+- **Download File** - Download files from Telegram
+
+#### Group Operations
+- **Get Supergroup** - Get supergroup/channel information
+- **Get Supergroup Full Info** - Get detailed supergroup information
+
+#### Login Operations
+- **Login** - Interactive authentication with phone number
+- **Help** - Show available commands
+- **Status** - Check authentication status
+- **Clear** - Clear local session
+- **Stop** - Terminate current session
+
+### TelePilot Trigger Node
+Trigger node for listening to Telegram events:
+
+#### Supported Events
+- **New Message** - Triggered when new messages arrive
+- **Message Edited** - Triggered when messages are edited
+- **Message Deleted** - Triggered when messages are deleted
+- **User Status** - Triggered on user status changes
+- **Chat Action** - Triggered on typing indicators and other actions
+- **\*** - Listen to all events
+
+## Credentials
+
+To use this node, you need Telegram API credentials:
+
+1. **Get API credentials:**
+   - Go to [https://my.telegram.org](https://my.telegram.org)
+   - Log in with your phone number
+   - Navigate to "API development tools"
+   - Create a new application
+   - Copy your `api_id` and `api_hash`
+
+2. **Configure in n8n:**
+   - Create new credentials of type "TelePilot API"
+   - Enter your `api_id`
+   - Enter your `api_hash`
+   - Enter your phone number (with country code, e.g., +1234567890)
+
+3. **Authenticate:**
+   - Use the Login operation in the TelePilot node
+   - Follow the interactive authentication flow
+   - Enter the code sent to your Telegram app
+   - If 2FA is enabled, enter your password
+
+## Compatibility
+
+- **Minimum n8n version:** 0.199.0
+- **Tested with n8n:** 0.220.0+
+- **Node.js:** 18.x or higher
 
 ## Usage
 
-This package provides various nodes and actions that allow you to interact with Telegram servers and enhance the Telegram user experience. 
-Please refer to the n8n Documentation for detailed information on each node and its usage.
-May you have any questions, reach out to per email (contact@telepilot.co) or in our [Telegram Group](https://t.me/telepilotco_group)
+### Basic Message Sending
+
+```javascript
+// 1. Create TelePilot credentials with your API credentials
+// 2. Add TelePilot node to your workflow
+// 3. Select operation: Message > Send Message
+// 4. Enter chat_id (can be user ID or chat ID)
+// 5. Enter your message text
+```
+
+### Listening to New Messages
+
+```javascript
+// 1. Add TelePilot Trigger node
+// 2. Select events: "New Message"
+// 3. Activate workflow
+// 4. New messages will trigger the workflow
+```
+
+### Authentication Flow
+
+The node uses GramJS with StringSession-based authentication:
+
+1. **First login:** Uses interactive authentication with phone number and code
+2. **Session storage:** Saves encrypted session to `.session` files
+3. **Subsequent logins:** Automatically restores session from file
+4. **2FA support:** Prompts for password if two-factor authentication is enabled
+
+### Working with Audio/Voice Messages
+
+```javascript
+// Send as voice message:
+// - Set "Send as Voice" to true
+// - Provide audio file path or binary data
+// - Voice messages work best with .ogg format
+
+// Send as audio file:
+// - Set "Send as Voice" to false
+// - Any audio format supported
+```
+
+## Resources
+
+* [n8n community nodes documentation](https://docs.n8n.io/integrations/community-nodes/)
+* [GramJS Documentation](https://gram.js.org/)
+* [Telegram API Documentation](https://core.telegram.org/api)
+* [TelePilot Setup Guide](https://telepilot.co/login-howto)
+
+## Version History
+
+### 0.6.3 (Current)
+- Migrated from telepilot-tdl to native GramJS
+- Improved performance and reliability
+- Better session management with StringSession
+- Fixed client initialization issues
+- Enhanced error handling with NodeOperationError
+- Optimized object serialization
+
+### 0.5.x
+- Legacy version using telepilot-tdl wrapper
+- TDLib-based implementation
+
+## Support
+
+For issues, questions, or contributions:
+- GitHub: [inite-ai/n8n-nodes-telepilot](https://github.com/inite-ai/n8n-nodes-telepilot)
+- Documentation: [telepilot.co](https://telepilot.co)
 
 ## License
 
-This project is licensed under the CC BY-NC-ND license.
+[MIT](LICENSE.md)
