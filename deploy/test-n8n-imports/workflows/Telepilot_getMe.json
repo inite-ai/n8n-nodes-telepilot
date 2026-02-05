@@ -1,6 +1,6 @@
 [
 	{
-  "name": "Telepilot getMe",
+  "name": "Telegram getMe",
   "nodes": [
     {
       "parameters": {},
@@ -19,7 +19,7 @@
       },
       "id": "de0be3ef-35c3-45af-8fc1-c97c74b1f26e",
       "name": "Telegram CoPilot",
-      "type": "@telepilotco/n8n-nodes-telepilot.telePilot",
+      "type": "n8n-nodes-connect.telegram",
       "typeVersion": 1,
       "position": [
         1420,
@@ -61,7 +61,7 @@
       "createdAt": "2023-12-14T14:06:36.935Z",
       "updatedAt": "2023-12-14T14:06:36.935Z",
       "id": "fb6fD8yKePc2f6bo",
-      "name": "telepilot.co"
+      "name": "inite.ai"
     }
   ]
 }

@@ -1,6 +1,6 @@
-TelePilot n8n plugin (c) 2023-2024 TelePilot.co <contact@telepilot.co> (https://telepilot.co)
+inite n8n connect (c) 2023-2024 inite.ai <info@inite.ai> (https://inite.ai)
 
-TelePilot n8n plugin is licensed under a
+This plugin is licensed under a
 Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International License.
 
 You should have received a copy of the license along with this

@@ -1,6 +1,6 @@
-# n8n-nodes-telepilot
+# inite n8n connect
 
-This is an n8n community node that provides native Telegram integration using [GramJS](https://github.com/gram-js/gramjs) - a powerful JavaScript/TypeScript implementation of the Telegram API.
+Unified n8n community node for **Telegram** (via [GramJS](https://github.com/gram-js/gramjs)) and **WhatsApp** (via [Baileys](https://github.com/WhiskeySockets/Baileys)).
 
 [n8n](https://n8n.io/) is a [fair-code licensed](https://docs.n8n.io/reference/license/) workflow automation platform.
 
@@ -19,180 +19,119 @@ Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes
 ### npm
 
 ```bash
-npm install @inite/n8n-nodes-telepilot
+npm install @inite/n8n-nodes-connect
 ```
 
 ### n8n
 
 In n8n, navigate to **Settings > Community Nodes** and install:
 ```
-@inite/n8n-nodes-telepilot
+@inite/n8n-nodes-connect
 ```
 
 ## Operations
 
-### TelePilot Node
-Main node for interacting with Telegram API:
+### Telegram (inite connect - Telegram)
 
-#### User Operations
-- **Get Me** - Get information about the current user
-- **Get User** - Get user information by ID
-- **Get User Full Info** - Get detailed user information
-- **Create Private Chat** - Create a private chat with a user
-- **Create Secret Chat** - Create an end-to-end encrypted chat
-
-#### Contact Operations
-- **Get Contacts** - Retrieve your contact list
-
-#### Chat Operations
-- **Get Chat History** - Retrieve message history from a chat
-- **Get Chats** - List available chats/dialogs
-- **Get Chat** - Get specific chat information
-- **Search Public Chat** - Find public chats by username
-- **Search Public Chats** - Search for public chats by query
-- **Join Chat** - Join a channel or group
-- **Open Chat** - Mark chat as opened
-- **Close Chat** - Mark chat as closed
-- **Toggle Chat Mark as Unread** - Mark/unmark chat as unread
-- **Create Supergroup** - Create a new supergroup or channel
-- **Delete Chat** - Delete a chat/dialog
-- **Add Chat Members** - Add users to a channel
-- **Send Chat Action** - Send typing/uploading status
-
-#### Message Operations
-- **Get Message** - Retrieve a specific message
-- **Send Message** - Send a text message
-- **Send Audio** - Send audio files or voice messages
-- **Send File** - Send any file type
-- **Send Photo** - Send images
-- **Edit Message** - Edit message text
-- **Delete Messages** - Delete one or multiple messages
-- **Forward Messages** - Forward messages between chats
-
-#### File Operations
-- **Get Remote File** - Get remote file information
-- **Download File** - Download files from Telegram
-
-#### Group Operations
-- **Get Supergroup** - Get supergroup/channel information
-- **Get Supergroup Full Info** - Get detailed supergroup information
+Main node for interacting with Telegram API.
 
 #### Login Operations
-- **Login** - Interactive authentication with phone number
-- **Help** - Show available commands
-- **Status** - Check authentication status
-- **Clear** - Clear local session
-- **Stop** - Terminate current session
+- **Login** - Interactive authentication via ChatTrigger with phone number and code
+- **Close Session** / **Delete Session**
 
-### TelePilot Trigger Node
-Trigger node for listening to Telegram events:
+#### User, Contact, Chat, Message, File, Group Operations
+Full Telegram API support: get chats, send messages, send files/photos/audio, forward, delete, etc.
 
-#### Supported Events
-- **New Message** - Triggered when new messages arrive
-- **Message Edited** - Triggered when messages are edited
-- **Message Deleted** - Triggered when messages are deleted
-- **User Status** - Triggered on user status changes
-- **Chat Action** - Triggered on typing indicators and other actions
-- **\*** - Listen to all events
+### Telegram Trigger (inite connect - Telegram Trigger)
+
+- **New Message**, **Message Edited**, **Message Deleted**, **User Status**, **Chat Action**
+
+### WhatsApp (inite connect - WhatsApp)
+
+Node for WhatsApp integration via Baileys.
+
+#### Login Operations
+- **Login with QR (ChatTrigger)** - Scan QR code in chat (no PIN)
+- **Close Session** / **Delete Session**
+
+#### Message Operations
+- **Send Text Message**
+- **Send Image**
+- **Send File**
+
+#### Chat Operations
+- **Get Chats**
+
+### WhatsApp Trigger (inite connect - WhatsApp Trigger)
+
+- **New Message** - Triggered when new WhatsApp messages arrive
 
 ## Credentials
 
-To use this node, you need Telegram API credentials:
+### Telegram
 
-1. **Get API credentials:**
-   - Go to [https://my.telegram.org](https://my.telegram.org)
-   - Log in with your phone number
-   - Navigate to "API development tools"
-   - Create a new application
-   - Copy your `api_id` and `api_hash`
+1. Get API credentials from [my.telegram.org](https://my.telegram.org)
+2. Create credentials of type **inite connect - Telegram API**
+3. Enter `api_id`, `api_hash`, `phoneNumber`
+4. Use Login operation with ChatTrigger, send `/start` and enter the code
 
-2. **Configure in n8n:**
-   - Create new credentials of type "TelePilot API"
-   - Enter your `api_id`
-   - Enter your `api_hash`
-   - Enter your phone number (with country code, e.g., +1234567890)
+### WhatsApp
 
-3. **Authenticate:**
-   - Use the Login operation in the TelePilot node
-   - Follow the interactive authentication flow
-   - Enter the code sent to your Telegram app
-   - If 2FA is enabled, enter your password
+1. Create credentials of type **inite connect - WhatsApp**
+2. Set **Session ID** (default: `default`, use different IDs for multiple accounts)
+3. Use Login operation with ChatTrigger, send `/start` — **QR code will appear in chat**
+4. Scan with WhatsApp: Settings > Linked Devices > Link a Device
+
+**WhatsApp uses QR code authentication** (no phone/SMS code). The QR is displayed directly in the n8n chat.
 
 ## Compatibility
 
 - **Minimum n8n version:** 0.199.0
-- **Tested with n8n:** 0.220.0+
 - **Node.js:** 18.x or higher
 
 ## Usage
 
-### Basic Message Sending
-
+### Telegram
 ```javascript
-// 1. Create TelePilot credentials with your API credentials
-// 2. Add TelePilot node to your workflow
-// 3. Select operation: Message > Send Message
-// 4. Enter chat_id (can be user ID or chat ID)
-// 5. Enter your message text
+// 1. Create Telegram credentials
+// 2. Add "inite connect - Telegram" node
+// 3. Login via ChatTrigger + /start, enter code
+// 4. Use Send Message, Get Chats, etc.
 ```
 
-### Listening to New Messages
-
+### WhatsApp
 ```javascript
-// 1. Add TelePilot Trigger node
-// 2. Select events: "New Message"
-// 3. Activate workflow
-// 4. New messages will trigger the workflow
-```
-
-### Authentication Flow
-
-The node uses GramJS with StringSession-based authentication:
-
-1. **First login:** Uses interactive authentication with phone number and code
-2. **Session storage:** Saves encrypted session to `.session` files
-3. **Subsequent logins:** Automatically restores session from file
-4. **2FA support:** Prompts for password if two-factor authentication is enabled
-
-### Working with Audio/Voice Messages
-
-```javascript
-// Send as voice message:
-// - Set "Send as Voice" to true
-// - Provide audio file path or binary data
-// - Voice messages work best with .ogg format
-
-// Send as audio file:
-// - Set "Send as Voice" to false
-// - Any audio format supported
+// 1. Create WhatsApp credentials (Session ID: default)
+// 2. Add "inite connect - WhatsApp" node
+// 3. Add ChatTrigger, connect to Login operation
+// 4. Send /start — QR code appears in chat
+// 5. Scan with WhatsApp app
+// 6. Use Send Message (chatId: 1234567890@s.whatsapp.net or group-id@g.us)
 ```
 
 ## Resources
 
 * [n8n community nodes documentation](https://docs.n8n.io/integrations/community-nodes/)
 * [GramJS Documentation](https://gram.js.org/)
-* [Telegram API Documentation](https://core.telegram.org/api)
-* [TelePilot Setup Guide](https://telepilot.co/login-howto)
+* [Baileys (WhatsApp)](https://github.com/WhiskeySockets/Baileys)
+* [inite.ai](https://inite.ai)
 
 ## Version History
 
-### 0.6.3 (Current)
-- Migrated from telepilot-tdl to native GramJS
-- Improved performance and reliability
-- Better session management with StringSession
-- Fixed client initialization issues
-- Enhanced error handling with NodeOperationError
-- Optimized object serialization
+### 0.7.0 (Current)
+- Rebrand to **inite n8n connect**
+- Added **WhatsApp** support via Baileys
+- WhatsApp: QR code login in chat (no PIN)
+- Telegram and WhatsApp nodes and triggers
 
-### 0.5.x
-- Legacy version using telepilot-tdl wrapper
-- TDLib-based implementation
+### 0.6.4
+- Migrated from telegram-tdl to native GramJS
+- StringSession-based auth
 
 ## Support
 
-For issues, questions, or contributions:
 - GitHub: [inite-ai/n8n-nodes-telepilot](https://github.com/inite-ai/n8n-nodes-telepilot)
-- Documentation: [telepilot.co](https://telepilot.co)
+- Documentation: [inite.ai](https://inite.ai)
 
 ## License
 

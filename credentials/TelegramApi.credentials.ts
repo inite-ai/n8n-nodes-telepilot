@@ -4,9 +4,9 @@ import {
 	INodeProperties,
 } from 'n8n-workflow';
 
-export class TelePilotApi implements ICredentialType {
-	name = 'telePilotApi';
-	displayName = 'Personal Telegram CoPilot API';
+export class TelegramApi implements ICredentialType {
+	name = 'telegramApi';
+	displayName = 'inite connect - Telegram API';
 	properties: INodeProperties[] = [
 		{
 			displayName: 'App api_id',
@@ -38,9 +38,9 @@ export class TelePilotApi implements ICredentialType {
 
 	test: ICredentialTestRequest = {
 		request: {
-			baseURL: 'http://ls.telepilot.co:4413',
-			url: '?key=empty',
-			method: 'POST',
+			baseURL: 'https://inite.ai',
+			url: '/',
+			method: 'GET',
 		},
 	};
 }

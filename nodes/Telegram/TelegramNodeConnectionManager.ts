@@ -4,12 +4,12 @@ import { TelegramClient } from 'telegram';
 import { StringSession } from 'telegram/sessions';
 import { Api } from 'telegram/tl';
 
-const debug = require('debug')('telepilot-cm')
+const debug = require('debug')('telegram-cm')
 
 const fs = require('fs/promises');
 const path = require('path');
 
-export enum TelepilotAuthState {
+export enum TelegramAuthState {
 	NO_CONNECTION = "NO_CONNECTION",
 	WAIT_PHONE_NUMBER = "WAIT_PHONE_NUMBER",
 	WAIT_CODE = "WAIT_CODE",
@@ -22,18 +22,18 @@ export enum TelepilotAuthState {
 interface StoredSessionData {
 	apiId: number;
 	phoneNumber: string;
-	authState: TelepilotAuthState;
+	authState: TelegramAuthState;
 	lastUsed: number;  // timestamp
 	sessionString?: string; // GramJS session string
 }
 
 class ClientSession {
 	client: TelegramClient;
-	authState: TelepilotAuthState;
+	authState: TelegramAuthState;
 	phoneNumber: string;
 	pendingCode?: string; // Store phoneCodeHash for auth flow
 
-	constructor(client: TelegramClient, authState: TelepilotAuthState, phoneNumber: string) {
+	constructor(client: TelegramClient, authState: TelegramAuthState, phoneNumber: string) {
 		this.client = client;
 		this.authState = authState;
 		this.phoneNumber = phoneNumber;
@@ -45,13 +45,13 @@ export function sleep(ms: number) {
 }
 
 @Service()
-export class TelePilotNodeConnectionManager {
+export class TelegramNodeConnectionManager {
 
 	private clientSessions: Record<string, ClientSession> = {}; // Key is now `${apiId}:${phoneNumber}`
 	private sessionsLoaded: boolean = false; // Flag to track if sessions have been loaded
 
-	private SESSION_STORAGE_PATH = process.env.HOME + "/.n8n/nodes/node_modules/@inite/n8n-nodes-telepilot/sessions"
-	private SESSION_STATE_FILE = process.env.HOME + "/.n8n/nodes/node_modules/@inite/n8n-nodes-telepilot/sessions.json"
+	private SESSION_STORAGE_PATH = process.env.HOME + "/.n8n/nodes/node_modules/@inite/n8n-nodes-connect/sessions"
+	private SESSION_STATE_FILE = process.env.HOME + "/.n8n/nodes/node_modules/@inite/n8n-nodes-connect/sessions.json"
 
 	constructor() {
 		// Load persistent sessions on startup
@@ -96,7 +96,7 @@ export class TelePilotNodeConnectionManager {
 				const [apiId, phoneNumber] = key.split(':');
 
 				// Only persist sessions that are in READY state
-				if (session.authState === TelepilotAuthState.WAIT_READY) {
+				if (session.authState === TelegramAuthState.WAIT_READY) {
 					// Save GramJS session string if available
 					let sessionString: string | undefined;
 					try {
@@ -156,7 +156,7 @@ export class TelePilotNodeConnectionManager {
 			// Create session entries for each loaded session
 			for (const [key, sessionData] of Object.entries(sessions)) {
 				// Only restore sessions that were in READY state
-				if (sessionData.authState === TelepilotAuthState.WAIT_READY) {
+				if (sessionData.authState === TelegramAuthState.WAIT_READY) {
 					debug(`Found saved session for ${key}, will restore on demand`);
 					// We don't create the client here, but mark that we have session data
 					// The client will be created when needed in restoreSession
@@ -217,25 +217,25 @@ export class TelePilotNodeConnectionManager {
 			});
 
 			// Create and store session
-			const session = new ClientSession(client, TelepilotAuthState.NO_CONNECTION, phoneNumber);
+			const session = new ClientSession(client, TelegramAuthState.NO_CONNECTION, phoneNumber);
 			this.clientSessions[sessionKey] = session;
 
 			// Try to connect and check if already authorized
 			try {
 				await client.connect();
 				if (await client.checkAuthorization()) {
-					session.authState = TelepilotAuthState.WAIT_READY;
+					session.authState = TelegramAuthState.WAIT_READY;
 					debug(`Session ${sessionKey} restored and authorized`);
 					await this.saveSessions();
 					return true;
 				} else {
-					session.authState = TelepilotAuthState.WAIT_PHONE_NUMBER;
+					session.authState = TelegramAuthState.WAIT_PHONE_NUMBER;
 					debug(`Session ${sessionKey} restored but not authorized`);
 					return true;
 				}
 			} catch (e) {
 				debug(`Error connecting client for ${sessionKey}: ${e.message}`);
-				session.authState = TelepilotAuthState.WAIT_PHONE_NUMBER;
+				session.authState = TelegramAuthState.WAIT_PHONE_NUMBER;
 				return true; // Return true to allow auth flow
 			}
 		} catch (err) {
@@ -249,7 +249,7 @@ export class TelePilotNodeConnectionManager {
 		const sessionKey = this.getSessionKey(apiId, phoneNumber);
 		let clients_keys = Object.keys(this.clientSessions);
 		if (!clients_keys.includes(sessionKey) || this.clientSessions[sessionKey] === undefined) {
-			throw new Error("You need to login first, please check our guide at https://telepilot.co/login-howto")
+			throw new Error("You need to login first, please check our guide at https://inite.ai")
 		}
 		const clientSession = this.clientSessions[sessionKey];
 
@@ -332,7 +332,7 @@ export class TelePilotNodeConnectionManager {
 		}
 
 		debug("clientLoginWithPhoneNumber.authState:" + clientSession.authState);
-		if (clientSession.authState == TelepilotAuthState.WAIT_PHONE_NUMBER || clientSession.authState == TelepilotAuthState.NO_CONNECTION) {
+		if (clientSession.authState == TelegramAuthState.WAIT_PHONE_NUMBER || clientSession.authState == TelegramAuthState.NO_CONNECTION) {
 			try {
 				// Connect if not connected
 				if (!clientSession.client.connected) {
@@ -345,7 +345,7 @@ export class TelePilotNodeConnectionManager {
 					apiHash,
 				}, phone_number);
 
-				clientSession.authState = TelepilotAuthState.WAIT_CODE;
+				clientSession.authState = TelegramAuthState.WAIT_CODE;
 				clientSession.pendingCode = result.phoneCodeHash;
 				debug("Code sent, waiting for code input");
 				return "Code sent";
@@ -388,7 +388,7 @@ export class TelePilotNodeConnectionManager {
 			// Check if 2FA is required
 			if (result instanceof Api.auth.Authorization) {
 				// Successfully authenticated
-				clientSession.authState = TelepilotAuthState.WAIT_READY;
+				clientSession.authState = TelegramAuthState.WAIT_READY;
 				clientSession.pendingCode = undefined;
 				await this.saveSessions();
 
@@ -406,9 +406,9 @@ export class TelePilotNodeConnectionManager {
 		} catch (e: any) {
 			debug(`Error during sign in: ${e.message}`);
 			if (e.message && (e.message.includes('password') || e.message.includes('PASSWORD'))) {
-				clientSession.authState = TelepilotAuthState.WAIT_PASSWORD;
+				clientSession.authState = TelegramAuthState.WAIT_PASSWORD;
 			} else if (e.errorMessage && e.errorMessage.includes('PASSWORD')) {
-				clientSession.authState = TelepilotAuthState.WAIT_PASSWORD;
+				clientSession.authState = TelegramAuthState.WAIT_PASSWORD;
 			}
 			throw e;
 		}
@@ -462,7 +462,7 @@ export class TelePilotNodeConnectionManager {
 			if (!sessionRestored) {
 				debug(`Creating new client session for ${sessionKey}`);
 				const client = await this.initClient(apiId, apiHash, phoneNumber);
-				let clientSession = new ClientSession(client, TelepilotAuthState.NO_CONNECTION, phoneNumber);
+				let clientSession = new ClientSession(client, TelegramAuthState.NO_CONNECTION, phoneNumber);
 				this.clientSessions[sessionKey] = clientSession;
 			}
 		}
@@ -474,14 +474,14 @@ export class TelePilotNodeConnectionManager {
 				await clientSession.client.connect();
 				// Check authorization status
 				if (await clientSession.client.checkAuthorization()) {
-					clientSession.authState = TelepilotAuthState.WAIT_READY;
+					clientSession.authState = TelegramAuthState.WAIT_READY;
 					await this.saveSessions();
 				} else {
-					clientSession.authState = TelepilotAuthState.WAIT_PHONE_NUMBER;
+					clientSession.authState = TelegramAuthState.WAIT_PHONE_NUMBER;
 				}
 			} catch (e) {
 				debug(`Error connecting client: ${e.message}`);
-				clientSession.authState = TelepilotAuthState.WAIT_PHONE_NUMBER;
+				clientSession.authState = TelegramAuthState.WAIT_PHONE_NUMBER;
 			}
 		}
 
@@ -544,15 +544,15 @@ export class TelePilotNodeConnectionManager {
 		const sessionKey = this.getSessionKey(apiId, phoneNumber);
 		if (this.clientSessions[sessionKey] === undefined) {
 			// If no session exists, return NO_CONNECTION
-			return TelepilotAuthState.NO_CONNECTION;
+			return TelegramAuthState.NO_CONNECTION;
 		} else {
 			const clientSession = this.clientSessions[sessionKey];
 			// Check actual connection status
 			if (clientSession.client.connected) {
 				try {
 					const isAuthorized = await clientSession.client.checkAuthorization();
-					if (isAuthorized && clientSession.authState !== TelepilotAuthState.WAIT_READY) {
-						clientSession.authState = TelepilotAuthState.WAIT_READY;
+					if (isAuthorized && clientSession.authState !== TelegramAuthState.WAIT_READY) {
+						clientSession.authState = TelegramAuthState.WAIT_READY;
 						await this.saveSessions();
 					}
 				} catch (e) {

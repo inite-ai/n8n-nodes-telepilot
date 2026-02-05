@@ -6,9 +6,9 @@ import {
 	INodeTypeDescription, ITriggerFunctions, ITriggerResponse
 } from 'n8n-workflow';
 
-const debug = require('debug')('telepilot-trigger')
+const debug = require('debug')('telegram-trigger')
 
-import {TelePilotNodeConnectionManager, TelepilotAuthState} from "./TelePilotNodeConnectionManager";
+import {TelegramNodeConnectionManager, TelegramAuthState} from "./TelegramNodeConnectionManager";
 import { TelegramClient } from 'telegram';
 import { NewMessage, NewMessageEvent } from 'telegram/events';
 
@@ -74,24 +74,24 @@ function serializeGramJSObject(obj: any): any {
 }
 
 
-export class TelePilotTrigger implements INodeType {
+export class TelegramTrigger implements INodeType {
 	description: INodeTypeDescription = {
 		// Basic node details will go here
-		displayName: 'Telegram CoPilot Trigger',
+		displayName: 'inite connect - Telegram Trigger',
 		name: 'telePilotTrigger',
-		icon: 'file:TelePilot.svg',
+		icon: 'file:Telegram.svg',
 		group: ['trigger'],
 		version: 1,
-		description: 'Your Personal Telegram CoPilot Listener',
+		description: 'inite n8n connect - Telegram event listener',
 		defaults: {
-			name: 'TelePilot Trigger',
+			name: 'Telegram Trigger',
 		},
 		inputs: [],
 		// @ts-ignore
 		outputs: ['main'],
 		credentials: [
 			{
-				name: 'telePilotApi',
+				name: 'telegramApi',
 				required: true,
 			},
 		],
@@ -134,9 +134,9 @@ export class TelePilotTrigger implements INodeType {
 
 
 	async trigger(this: ITriggerFunctions): Promise<ITriggerResponse> {
-		const credentials = await this.getCredentials('telePilotApi');
+		const credentials = await this.getCredentials('telegramApi');
 
-		const cM = Container.get(TelePilotNodeConnectionManager)
+		const cM = Container.get(TelegramNodeConnectionManager)
 
 		let client: TelegramClient;
 		const clientSession = await cM.createClientSetAuthHandlerForPhoneNumberLogin(
@@ -145,11 +145,11 @@ export class TelePilotTrigger implements INodeType {
 			credentials?.phoneNumber as string,
 		);
 		debug("trigger.clientSession.authState: " + clientSession.authState)
-		if (clientSession.authState != TelepilotAuthState.WAIT_READY) {
+		if (clientSession.authState != TelegramAuthState.WAIT_READY) {
 			await cM.closeLocalSession(credentials?.apiId as number, credentials?.phoneNumber as string)
 			this.emit([this.helpers.returnJsonArray([{a: "Telegram account not logged in. " +
 				"Please use ChatTrigger node together with loginWithPhoneNumber action. " +
-				"Please check our guide at https://telepilot.co/login-howto"}])])
+				"Please check our guide at https://inite.ai"}])])
 		}
 
 		client = clientSession.client as TelegramClient;

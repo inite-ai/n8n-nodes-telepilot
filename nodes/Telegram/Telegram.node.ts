@@ -9,7 +9,7 @@ import {
 	IDataObject
 } from 'n8n-workflow';
 import {Container} from 'typedi';
-import {sleep, TelePilotNodeConnectionManager, TelepilotAuthState} from './TelePilotNodeConnectionManager';
+import {sleep, TelegramNodeConnectionManager, TelegramAuthState} from './TelegramNodeConnectionManager';
 import { TelegramClient } from 'telegram';
 import { Api } from 'telegram/tl';
 
@@ -54,7 +54,7 @@ import {
 	variable_send_as_voice
 } from './common.descriptions'
 
-const debug = require('debug')('telepilot-node');
+const debug = require('debug')('telegram-node');
 
 // Helper function to serialize GramJS objects
 function serializeGramJSObject(obj: any): any {
@@ -117,21 +117,21 @@ function serializeGramJSObject(obj: any): any {
 	return obj;
 }
 
-export class TelePilot implements INodeType {
+export class Telegram implements INodeType {
 	description: INodeTypeDescription = {
 		// Basic node details will go here
-		displayName: 'Telegram CoPilot',
-		name: 'telePilot',
-		icon: 'file:TelePilot.svg',
+		displayName: 'inite connect - Telegram',
+		name: 'telegram',
+		icon: 'file:Telegram.svg',
 		group: ['transform'],
 		version: 1,
-		description: 'Your Personal Telegram CoPilot',
+		description: 'inite n8n connect - Telegram integration',
 		defaults: {
-			name: 'Telegram CoPilot',
+			name: 'Telegram',
 		},
 		credentials: [
 			{
-				name: 'telePilotApi',
+				name: 'telegramApi',
 				required: true,
 			},
 		],
@@ -197,8 +197,8 @@ export class TelePilot implements INodeType {
 		const resource = this.getNodeParameter('resource', 0) as string;
 		const operation = this.getNodeParameter('operation', 0) as string;
 
-		const credentials = await this.getCredentials('telePilotApi');
-		const cM = Container.get(TelePilotNodeConnectionManager);
+		const credentials = await this.getCredentials('telegramApi');
+		const cM = Container.get(TelegramNodeConnectionManager);
 		// debug(cM)
 		// debug(client)
 
@@ -215,7 +215,7 @@ export class TelePilot implements INodeType {
 						"/stop - terminates current ClientSession for this Credential\n" +
 						"/clear - deletes local session, new login is required\n" +
 						"/reset - deletes local session, new login is required\n" +
-						"/cred - shows which Telegram Credential is used in this ChatTrigger (name + apiId, apiHash, phoneNumber)\n" +
+						"/cred - shows which Telegram credential is used in this ChatTrigger (name + apiId, apiHash, phoneNumber)\n" +
 						"/stat - print all open Telegram sessions"
 					}
 				}
@@ -227,7 +227,7 @@ export class TelePilot implements INodeType {
 					returnData.push({
 						compatibility: "QR-Code login is disabled starting from version 0.3.0",
 						doc: "Please connect ChatTrigger to this node and read instructions:",
-						url: "https://telepilot.co/login-howto"
+						url: "https://inite.ai"
 					});
 
 				} else if (message.startsWith("/")) {
@@ -235,7 +235,7 @@ export class TelePilot implements INodeType {
 						case "/start":
 							let authState = await cM.getAuthStateForCredential(credentials?.apiId as number, credentials?.phoneNumber as string)
 							debug("loginWithPhoneNumber./start.authState: " + authState)
-							if (authState == TelepilotAuthState.NO_CONNECTION) {
+							if (authState == TelegramAuthState.NO_CONNECTION) {
 								await cM.createClientSetAuthHandlerForPhoneNumberLogin(
 									credentials?.apiId as number,
 									credentials?.apiHash as string,
@@ -244,14 +244,14 @@ export class TelePilot implements INodeType {
 								authState = await cM.getAuthStateForCredential(credentials?.apiId as number, credentials?.phoneNumber as string)
 								debug("loginWithPhoneNumber./start2.authState: " + authState)
 
-								if (authState == TelepilotAuthState.WAIT_CODE) {
+								if (authState == TelegramAuthState.WAIT_CODE) {
 									returnData.push("Please provide AuthCode:");
-								} else if (authState == TelepilotAuthState.WAIT_PASSWORD) {
+								} else if (authState == TelegramAuthState.WAIT_PASSWORD) {
 									returnData.push("MFA Password:");
 								}
 							}
 							switch (authState) {
-								case TelepilotAuthState.WAIT_PHONE_NUMBER:
+								case TelegramAuthState.WAIT_PHONE_NUMBER:
 									await cM.clientLoginWithPhoneNumber(
 										credentials?.apiId as number,
 										credentials?.apiHash as string,
@@ -259,15 +259,15 @@ export class TelePilot implements INodeType {
 									)
 									await sleep(1000);
 									authState = await cM.getAuthStateForCredential(credentials?.apiId as number, credentials?.phoneNumber as string)
-									if (authState == TelepilotAuthState.WAIT_CODE) {
+									if (authState == TelegramAuthState.WAIT_CODE) {
 										returnData.push("Please provide AuthCode:");
-									} else if (authState == TelepilotAuthState.WAIT_READY) {
-										returnData.push("You have succesfully logged in. You can close this chat and start using Telepilot.");
+									} else if (authState == TelegramAuthState.WAIT_READY) {
+										returnData.push("You have succesfully logged in. You can close this chat and start using Telegram.");
 									} else {
 										returnData.push("Unexpected authState: " + authState);
 									}
 									break;
-								case TelepilotAuthState.WAIT_READY:
+								case TelegramAuthState.WAIT_READY:
 									returnData.push("You are logged in with phoneNumber " + credentials?.phoneNumber);
 									break;
 								default:
@@ -284,14 +284,14 @@ export class TelePilot implements INodeType {
 							cM.deleteLocalInstance(credentials?.apiId as number, credentials?.phoneNumber as string)
 							returnData.push({
 								text: "Telegram Account disconnected, local session has been cleared. Please login again. " +
-											"Please check our guide at https://telepilot.co/login-howto"
+											"Please check our guide at https://inite.ai"
 							});
 							break;
 						case "/reset":
 							cM.deleteLocalInstance(credentials?.apiId as number, credentials?.phoneNumber as string)
 							returnData.push({
 								text: "Telegram Account disconnected, local session has been reset. Please login again. " +
-											"Please check our guide at https://telepilot.co/login-howto"
+											"Please check our guide at https://inite.ai"
 							});
 							break;
 						case "/cred":
@@ -313,12 +313,12 @@ export class TelePilot implements INodeType {
 					let authState = await cM.getAuthStateForCredential(credentials?.apiId as number, credentials?.phoneNumber as string)
 					debug("loginWithPhoneNumber.authState: " + authState)
 					switch (authState) {
-						case TelepilotAuthState.NO_CONNECTION:
+						case TelegramAuthState.NO_CONNECTION:
 							returnData.push({
-								text: "Unexpected command. Please refer to https://telepilot.co/login-howto or try /help command\n"
+								text: "Unexpected command. Please refer to https://inite.ai or try /help command\n"
 							});
 							break;
-						case TelepilotAuthState.WAIT_CODE:
+						case TelegramAuthState.WAIT_CODE:
 							const code = message;
 							await cM.clientLoginSendAuthenticationCode(
 								credentials?.apiId as number,
@@ -327,15 +327,15 @@ export class TelePilot implements INodeType {
 							)
 							await sleep(1000);
 							authState = await cM.getAuthStateForCredential(credentials?.apiId as number, credentials?.phoneNumber as string)
-							if (authState == TelepilotAuthState.WAIT_PASSWORD) {
+							if (authState == TelegramAuthState.WAIT_PASSWORD) {
 								returnData.push("MFA Password:");
-							} else if (authState == TelepilotAuthState.WAIT_READY) {
-								returnData.push("You have succesfully logged in. You can close this chat and start using Telepilot.");
+							} else if (authState == TelegramAuthState.WAIT_READY) {
+								returnData.push("You have succesfully logged in. You can close this chat and start using Telegram.");
 							} else {
 								returnData.push("Unexpected authState: " + authState);
 							}
 							break;
-						case TelepilotAuthState.WAIT_PASSWORD:
+						case TelegramAuthState.WAIT_PASSWORD:
 							const password = message;
 							await cM.clientLoginSendAuthenticationPassword(
 								credentials?.apiId as number,
@@ -345,7 +345,7 @@ export class TelePilot implements INodeType {
 							await sleep(1000);
 							returnData.push("authState:" + await cM.getAuthStateForCredential(credentials?.apiId as number, credentials?.phoneNumber as string));
 							break;
-						case TelepilotAuthState.WAIT_READY:
+						case TelegramAuthState.WAIT_READY:
 							returnData.push("You are logged in with phoneNumber " + credentials?.phoneNumber);
 							break;
 						default:
@@ -364,7 +364,7 @@ export class TelePilot implements INodeType {
 			} else if (operation === 'removeTdDatabase') {
 				await cM.deleteLocalInstance(credentials?.apiId as number, credentials?.phoneNumber as string);
 				returnData.push({
-					text: "Telegram Account disconnected, local session has been cleared.\nPlease login again. Please check our guide at https://telepilot.co/login-howto\n" +
+					text: "Telegram Account disconnected, local session has been cleared.\nPlease login again. Please check our guide at https://inite.ai\n" +
 						"Or use /help"
 				});
 			}
@@ -375,14 +375,14 @@ export class TelePilot implements INodeType {
 				credentials?.phoneNumber as string,
 			);
 			debug("clientSession.authState=" + clientSession.authState)
-			if (clientSession.authState != TelepilotAuthState.WAIT_READY) {
+			if (clientSession.authState != TelegramAuthState.WAIT_READY) {
 				returnData.push({
 					text: "Telegram account not logged in.\n" +
 						"Please use ChatTrigger node together with loginWithPhoneNumber action.\n" +
-						"Please check our guide at https://telepilot.co/login-howto or use /help"
+						"Please check our guide at https://inite.ai or use /help"
 				});
 				await cM.closeLocalSession(credentials?.apiId as number, credentials?.phoneNumber as string)
-				throw new NodeOperationError(this.getNode(), "Please login: https://telepilot.co/login-howto")
+				throw new NodeOperationError(this.getNode(), "Please login: https://inite.ai")
 			} else {
 				client = clientSession.client as TelegramClient;
 			}
@@ -958,10 +958,10 @@ export class TelePilot implements INodeType {
 		} catch (e: any) {
 			if (e.message && (e.message.includes("closed") || e.message.includes("disconnected"))) {
 				cM.markClientAsClosed(credentials?.apiId as number, credentials?.phoneNumber as string);
-				throw new NodeOperationError(this.getNode(), "Session was closed or terminated. Please login again: https://telepilot.co/login-howto")
+				throw new NodeOperationError(this.getNode(), "Session was closed or terminated. Please login again: https://inite.ai")
 			} else if (e.message && e.message.includes("Unauthorized")) {
 				cM.markClientAsClosed(credentials?.apiId as number, credentials?.phoneNumber as string);
-				throw new NodeOperationError(this.getNode(), "Please login: https://telepilot.co/login-howto")
+				throw new NodeOperationError(this.getNode(), "Please login: https://inite.ai")
 			} else {
 				throw(e as NodeOperationError);
 			}

@@ -1,17 +1,17 @@
 {
-	"node": "n8n-nodes-telepilot.TelePilot",
+	"node": "n8n-nodes-connect.telegram",
 	"nodeVersion": "1.0",
 	"codexVersion": "1.0",
 	"categories": ["Communication"],
 	"resources": {
 		"credentialDocumentation": [
 			{
-				"url": "https://telepilot.co/documentation/linking-telepilot-with-your-telegram-account/"
+				"url": "https://inite.ai/documentation/linking-telegram-account/"
 			}
 		],
 		"primaryDocumentation": [
 			{
-				"url": "https://telepilot.co/documentation/"
+				"url": "https://inite.ai/documentation/"
 			}
 		]
 	}
